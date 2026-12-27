@@ -45,7 +45,13 @@ const github = p.links.find(link => link.label === 'GitHub')
   .view-switch button:is(:hover,[aria-pressed=true]) { color: var(--ink); }
   .gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; gap: clamp(48px, 4.7vw, 74px) var(--gap); }
   .project-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px 14px; align-items: start; }
-  .project-link :global(.cover) { grid-column: 1 / -1; transform-origin: top left; z-index: 1; }
+  /* Sample the artwork and gallery height on the same layout frame during reversals. */
+  @property --gallery-transform {
+    syntax: "<transform-list>";
+    inherits: false;
+    initial-value: translate(0px, 0px) scale(1);
+  }
+  .project-link :global(.cover) { grid-column: 1 / -1; transform: var(--gallery-transform); transform-origin: top left; z-index: 1; }
   .project-link > svg { margin-top: 4px; transition: transform .28s var(--ease); }
   .project-link h3 { font-size: clamp(1.5rem,2.03vw,2rem); }
   .project-link p { color: var(--copy); margin-top: 7px; font-size: clamp(1rem,1.18vw,1.125rem); letter-spacing: -.012em; max-width: 49ch; }
@@ -93,7 +99,8 @@ const github = p.links.find(link => link.label === 'GitHub')
     if (gallery.dataset.layout === layout) return
     // Read the moving artwork before cancelling so a reversal starts mid-flight.
     const height = gallery.getBoundingClientRect().height
-    const before = play && !reduced.matches ? covers.map(cover => cover.getBoundingClientRect()) : []
+    // WebKit can update the cached media query one frame after a preference change.
+    const before = play && !matchMedia(reduced.media).matches ? covers.map(cover => cover.getBoundingClientRect()) : []
     stop()
     gallery.dataset.layout = layout
     controls.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === layout)))
@@ -114,7 +121,7 @@ const github = p.links.find(link => link.label === 'GitHub')
       const start = `translate(${dx}px, ${dy}px) scale(${scale})`
       const thumbnail = Math.min(1, scale) + .08 * Math.abs(1 - scale)
       const middle = `translate(${dx / 2}px, ${layout === 'list' ? 0 : dy}px) scale(${thumbnail})`
-      animations.push(cover.animate({ transform: [start, middle, 'none'] }, timing))
+      animations.push(cover.animate({ '--gallery-transform': [start, middle, 'translate(0px, 0px) scale(1)'] }, timing))
     })
     gallery.querySelectorAll('.project-link > :not(.cover)').forEach(label => {
       animations.push(label.animate({ opacity: [0, 0, 1] }, {duration: 310}))

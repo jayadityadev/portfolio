@@ -1,7 +1,13 @@
 ---
 import { portfolio as p } from '../../portfolio.config'
+import { artworkUrl } from '../artwork'
 import Box from '@lucide/astro/icons/box'
 import Layers from '@lucide/astro/icons/layers'
+const layers = [29.6, 8.6, -10.2, -31.4].map((offset, index) => ({
+  offset,
+  src: artworkUrl(`/images/server-${index}.webp`),
+  small: artworkUrl(`/images/server-${index}-800.webp`),
+}))
 const wiring = [
   'M205 207 105 160 105 131 41 101',
   'M150 307 73 270 6 302',
@@ -29,13 +35,14 @@ const wiring = [
   </svg>
   <div class="machine" role="img" aria-label={p.labels.illustration}>
     <div class="floor-shadow"></div>
-    {[29.6,8.6,-10.2,-31.4].map((offset,i) =>
-      <div class="tier" style={'--y:' + offset + '%'}>
-        <img src={'/images/server-' + i + '.webp'} width="1400" height="896"
-          srcset={'/images/server-' + i + '-800.webp 800w, /images/server-' + i + '.webp 1400w'}
-          sizes="(max-width: 500px) 71vw, (max-width: 760px) 355px, (min-width: 1480px) 488px, 34vw"
+    {layers.map(({ offset, src, small }) =>
+      <picture class="tier" style={'--y:' + offset + '%'}>
+        <source media="(max-width: 760px)" srcset={small} />
+        <img src={src} width="1400" height="896"
+          srcset={`${small} 800w, ${src} 1400w`}
+          sizes="(min-width: 1480px) 488px, 34vw"
           alt="" loading="eager" decoding="async" fetchpriority="high" draggable="false" />
-      </div>
+      </picture>
     )}
   </div>
   <div class="assembly-controls" hidden>
