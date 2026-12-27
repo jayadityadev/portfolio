@@ -1,0 +1,80 @@
+---
+import { portfolio as p } from '../../portfolio.config'
+import ArrowUp from '@lucide/astro/icons/arrow-up'
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right'
+import Copy from '@lucide/astro/icons/copy'
+import Check from '@lucide/astro/icons/check'
+import MapPin from '@lucide/astro/icons/map-pin'
+import Terminal from '@lucide/astro/icons/terminal'
+const split = p.email.lastIndexOf('@')
+const endpoint = '/api/contact.json'
+const prefix = 'curl -sL '
+const origin = Astro.site!.origin
+---
+<footer class="wrap contact" id="contact">
+  <div class="contact-body">
+    <div>
+      <h2>{p.contact.heading}</h2>
+      <p>{p.contact.message}</p>
+    </div>
+    <div class="channels">
+      <div class="email-row">
+        <a class:list={['email', { 'long-address': p.email.length > 23 }]} href={'mailto:' + p.email}>{p.email.slice(0,split)}<wbr/>{p.email.slice(split)}</a>
+        <button class="js icon-button copy" type="button" data-copy={p.email} data-success={p.labels.copied} aria-label={p.labels.copy} title={p.labels.copy}>
+          <Copy size={19} /><Check size={21} />
+        </button>
+      </div>
+      {p.links.length > 0 && <div class="outbound">
+        {p.links.map(link => <a href={link.url}>{link.label} <ArrowUpRight size={15}/></a>)}
+      </div>}
+      <div class="terminal">
+        <Terminal size={18} aria-hidden="true" />
+        <a href={endpoint}><code>{prefix}<span>{origin}</span><wbr/>{endpoint}</code></a>
+        <button class="js icon-button" type="button" data-copy={prefix + origin + endpoint} data-success="Command copied" aria-label="Copy command" title="Copy command">
+          <Copy size={17} /><Check size={19} />
+        </button>
+      </div>
+      <span class="copy-note" role="status"></span>
+    </div>
+  </div>
+  <div class="colophon">
+    <span>© {new Date().getFullYear()} {p.name}</span>
+    <span class="local"><MapPin size={16} /> {p.location} <time data-zone={p.timeZone}></time></span>
+    <a href="#top">{p.labels.top} <ArrowUp size={16} /></a>
+  </div>
+</footer>
+<script>
+  const status = document.querySelector<HTMLElement>('.copy-note')!
+  let timer: ReturnType<typeof setTimeout>
+  let request = 0
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const id = ++request
+      clearTimeout(timer)
+      document.querySelector('[data-copy].done')?.classList.remove('done')
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!)
+        if (id !== request) return
+        button.classList.add('done')
+        status.textContent = button.dataset.success!
+      } catch {
+        if (id !== request) return
+        window.getSelection()?.selectAllChildren(button.previousElementSibling!)
+        status.textContent = 'Text selected. Use Copy to save it.'
+      }
+      timer = setTimeout(() => {
+        button.classList.remove('done')
+        status.textContent = ''
+      }, 2400)
+    })
+  })
+  const clock = document.querySelector<HTMLTimeElement>('time[data-zone]')!
+  const formatter = new Intl.DateTimeFormat('en-CA', {timeZone: clock.dataset.zone, hour: 'numeric', minute: '2-digit'})
+  const tick = () => {
+    const now = new Date()
+    clock.dateTime = now.toISOString()
+    clock.textContent = formatter.format(now)
+  }
+  tick()
+  setInterval(tick, 15000)
+</script>

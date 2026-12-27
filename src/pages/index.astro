@@ -1,0 +1,163 @@
+---
+import { portfolio as p } from '../../portfolio.config'
+import { Image } from 'astro:assets'
+import sketch from '../assets/avatar-sketch-light.jpg'
+import portrait from '../assets/avatar-colored-dark.jpg'
+import Page from '../layouts/Page.astro'
+import Work from '../components/Work.astro'
+import Server from '../components/Server.astro'
+import ArrowDown from '@lucide/astro/icons/arrow-down'
+import FileText from '@lucide/astro/icons/file-text'
+import Plus from '@lucide/astro/icons/plus'
+---
+<Page>
+  <section class="wrap hero">
+    <div class="intro">
+      {p.availability && <div class:list={['availability', { open: p.availability.open }]}>{p.availability.text}</div>}
+      <h1>{p.role}<span class="stop" aria-hidden="true"></span></h1>
+      <p>{p.introduction}</p>
+      <div class="intro-actions">
+        <a class="pill primary" href={p.projects.length ? '#projects' : '#contact'}>
+          {p.projects.length ? p.labels.browse : p.labels.contact}<ArrowDown size={19}/>
+        </a>
+        <a class="pill outline resume-link" href={p.resumeUrl || '/resume/'}><FileText size={18}/>{p.labels.resume}</a>
+      </div>
+    </div>
+    <Server />
+  </section>
+  {p.projects.length > 0 && <Work />}
+  {p.experience.length > 0 && <section class="wrap split" id="experience">
+    <h2>{p.labels.experience}</h2>
+    <div class="positions">
+      {p.experience.map(entry => <details>
+        <summary>
+          <span class="position">
+            <span class="company">{entry.company}</span>
+            <span class="job">{entry.position}</span>
+          </span>
+          <span class="period">{entry.period}</span>
+          <Plus size={21} />
+        </summary>
+        <div class="job-description"><p>{entry.details}</p></div>
+      </details>)}
+    </div>
+  </section>}
+  {(p.about.length > 0 || p.skills.length > 0) && <section class="wrap split" id="about">
+    <div class="about-heading">
+      <h2>{p.labels.about}</h2>
+      <Image src={sketch} alt={'Portrait of ' + p.name} width={504} class="sketch" />
+      <Image src={portrait} alt={'Portrait of ' + p.name} width={504} class="portrait" />
+    </div>
+    <div class="about-copy">
+      {p.about.map(paragraph => <p>{paragraph}</p>)}
+      {(p.education || p.skills.length > 0) && <dl>
+        {p.education && <div><dt>Education</dt><dd>{p.education}</dd></div>}
+        {p.skills.map(skill => <div>
+          <dt>{skill.group}</dt><dd>{skill.items.join(', ')}</dd>
+        </div>)}
+      </dl>}
+    </div>
+  </section>}
+</Page>
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.025fr);
+    align-items: center;
+    gap: 1%;
+    padding-block: clamp(18px,1.6vw,40px) clamp(24px,2vw,44px);
+  }
+  .intro { position: relative; z-index: 1; padding-block: 24px; }
+  .availability { display: flex; align-items: center; gap: 12px; margin: 0 0 clamp(25px, 2.1vw, 35px) 5px; font: 400 .844rem/1.4 var(--mono); letter-spacing: -.025em; color: var(--copy); }
+  .availability::before { content: ''; height: 8px; width: 8px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 4px var(--wash); }
+  .availability.open::before { background: var(--online); box-shadow: 0 0 0 4px var(--halo); }
+  .hero h1 { margin-left: -.055em; font-size: clamp(4rem, 8vw, 7.375rem); }
+  .stop { display: inline-block; width: .11em; height: .11em; background: var(--accent); margin-left: .04em; border-radius: 1px; }
+  .intro p {
+    margin-top: clamp(23px, 2.2vw, 36px);
+    max-width: min(94%, 23em);
+    color: var(--copy);
+    font-size: clamp(1.08rem,1.44vw,1.375rem);
+    letter-spacing: -.017em;
+    line-height: 1.55;
+  }
+  .intro-actions { margin-top: clamp(29px,2.6vw,42px); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .resume-link { gap: 10px; }
+  .split { display: grid; grid-template-columns: minmax(0, .54fr) minmax(0, 1fr); gap: var(--gap); padding-block: var(--pad); border-top: 1px solid var(--rule); }
+  details + details { border-top: 1px solid var(--rule); }
+  summary::-webkit-details-marker { display: none; }
+  summary { list-style: none; cursor: pointer; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) auto auto; gap: 28px; padding-block: 30px; }
+  details:first-child summary { padding-top: 3px; }
+  details:last-child summary { padding-bottom: 3px; }
+  .position { display: flex; flex-direction: column; gap: 4px; }
+  .company { font-size: clamp(1.45rem, 2.05vw, 2rem); font-weight: 560; letter-spacing: -.04em; line-height: 1.2; }
+  .job { color: var(--copy); font-size: clamp(1rem, 1.25vw, 1.175rem); letter-spacing: -.016em; }
+  .period { color: var(--muted); font: 400 .875rem var(--mono); }
+  summary svg { transition: transform .3s var(--ease); }
+  details[open] svg { transform: rotate(45deg); }
+  .job-description { overflow: hidden; }
+  details p { margin-bottom: 28px; max-width: 58ch; color: var(--copy); font-size: 1.1rem; line-height: 1.6; }
+  details:last-child p { margin: 18px 0 0; }
+  details::details-content { display: grid; grid-template-rows: 0fr; transition: none; }
+  details[open]::details-content { grid-template-rows: 1fr; }
+  @media (prefers-reduced-motion:no-preference) {
+    details::details-content {
+      transition: grid-template-rows .32s var(--ease), content-visibility .32s allow-discrete;
+    }
+  }
+  .about-heading { display: flex; flex-direction: column; gap: 40px; }
+  .about-heading img { width: min(85%, 252px); height: auto; border-radius: 14px; }
+  .sketch { mix-blend-mode: multiply; }
+  .portrait, :global([data-theme=dark]) .sketch { display: none; }
+  :global([data-theme=dark]) .portrait { display: block; }
+  .about-copy p { max-width: 49ch; color: var(--copy); line-height: 1.5; font-size: clamp(1.125rem,1.5vw,1.375rem); letter-spacing: -.016em; }
+  .about-copy p:first-child { color: var(--ink); font-size: clamp(1.5rem,2.1vw,2rem); letter-spacing: -.033em; line-height: 1.35; }
+  .about-copy p + p { margin-top: 1.25rem; }
+  p + dl { margin-top: 2.5rem; }
+  dl div { display: grid; grid-template-columns: minmax(128px, 26%) 1fr; border-top: 1px solid var(--rule); padding-top: 15px; gap: 18px; font-size: 1.0625rem; letter-spacing: -.012em; }
+  dl div + div { margin-top: 15px; }
+  dt { color: var(--muted); }
+  @media (hover:hover) {
+    summary:hover svg { color: var(--focus); }
+    .primary:hover svg { transform: translateY(3px); }
+  }
+  @media (max-width: 910px) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .intro-actions { gap: 10px; }
+    .intro-actions a { padding-inline: 18px; font-size: .9375rem; }
+    .split { grid-template-columns: minmax(0, .42fr) minmax(0, 1fr); }
+    .period { font-size: .78125rem; }
+  }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 25px; padding-block: clamp(38px,9vw,60px) 28px; }
+    .hero :global(.assembly) { max-width: 460px; justify-self: center; }
+    .intro { padding-block: 0; }
+    .availability { font-size: .78125rem; margin-bottom: 22px; }
+    .hero h1 { font-size: clamp(3.25rem,16.5vw,6.4rem); line-height: .95; }
+    .intro p { max-width: 26em; font-size: 1.0625rem; line-height: 1.5; margin-top: 22px; }
+    .intro-actions { margin-top: 25px; gap: 12px; }
+    .split { grid-template-columns: minmax(0,1fr); gap: 36px; }
+    .about-heading { flex-direction: row; justify-content: space-between; align-items: center; }
+    .about-heading img { width: clamp(80px, 24vw, 132px); border-radius: 50%; }
+    summary { gap: 19px; }
+    .company { font-size: 1.325rem; }
+    .position { gap: 2px; }
+    .job { font-size: .94rem; }
+    .period { font-size: .75rem; }
+    dl div { font-size: 1rem; }
+  }
+  @media (max-width: 480px) {
+    .hero { gap: 20px; }
+    .hero :global(.assembly) { width: 104%; }
+    dl div { grid-template-columns: minmax(0,1fr); gap: 3px; }
+    dt { font-size: .9rem; }
+    summary { grid-template-columns: minmax(0,1fr) auto; gap: 7px; padding-block: 22px; }
+    .period { grid-row: 1; }
+    summary svg { grid-area: 1 / 2 / 3; }
+    details p { font-size: 1rem; }
+  }
+  @media (max-width: 360px) {
+    .intro-actions { gap: 9px; }
+    .intro-actions a { font-size: .875rem; padding-inline: 14px; gap: 9px; }
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+import { portfolio as p } from '../../portfolio.config'
+import '@fontsource-variable/instrument-sans'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import '../styles/global.css'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+interface Props {
+  title?: string
+  description?: string
+  resume?: boolean
+}
+const { title = p.role, description = p.introduction, resume = false } = Astro.props
+const fullTitle = p.name + ' — ' + title
+const canonical = new URL(Astro.url.pathname, Astro.site)
+---
+<!doctype html>
+<html lang="en" id="top">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="description" content={description}/>
+    <meta name="author" content={p.name}/>
+    <link rel="canonical" href={canonical}/>
+    <meta property="og:url" content={canonical}/>
+    <meta property="og:image" content={new URL('/preview.png', Astro.site)}/>
+    <meta property="og:image:alt" content={p.name + ', ' + p.role + ', with an exploded server illustration'}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta property="og:title" content={fullTitle}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:type" content="website"/>
+    <link rel="icon" type="image/svg+xml" href="/mark.svg"/>
+    <title>{fullTitle}</title>
+    <script is:inline>
+      document.documentElement.classList.add('has-js')
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="skip">{p.labels.skip}</a>
+    {!resume && <Header />}
+    <main id="main"><slot /></main>
+    {!resume && <Footer />}
+  </body>
+</html>

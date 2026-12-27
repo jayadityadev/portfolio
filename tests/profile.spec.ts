@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test'
+
+test('the About portrait matches the active theme and remains local', async ({page}) => {
+  await page.goto('/#about')
+  const portrait = page.getByRole('img', { name: 'Portrait of Jayaditya Dev' })
+  await expect(portrait).toHaveCount(1, {timeout: 2000})
+  for (const version of ['avatar-sketch-light', 'avatar-colored-dark']) {
+    await portrait.scrollIntoViewIfNeeded()
+    await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBe(504)
+    await portrait.evaluate(img => (img as HTMLImageElement).decode())
+    const image = new URL(await portrait.evaluate(img => (img as HTMLImageElement).currentSrc))
+    expect(image.origin).toBe(new URL(page.url()).origin)
+    expect(image.pathname).toContain(version)
+    await page.getByRole('button', {name:'Dark mode'}).click()
+  }
+})
+
+test('the dated GitHub calendar can be explored with one tab stop', async ({page}) => {
+  await page.goto('/')
+  const profile = page.getByRole('link', {name:'GitHub activity'})
+  await expect(profile).toHaveAttribute('href', 'https://github.com/jayadityadev', {timeout: 2000})
+  const chart = page.getByRole('slider', {name:'GitHub contributions by day'})
+  await profile.press('Tab')
+  await expect(chart).toBeFocused()
+  await chart.press('Home')
+  const first = await chart.getAttribute('aria-valuetext')
+  expect(first).toMatch(/^\d+ contributions? on \d+ [A-Z][a-z]+ \d{4}$/)
+  await chart.press('ArrowRight')
+  await expect(chart).toHaveAttribute('aria-valuenow', '1')
+  await expect(chart).not.toHaveAttribute('aria-valuetext', first!)
+  await chart.press('End')
+  expect(Number(await chart.getAttribute('aria-valuenow'))).toBeGreaterThanOrEqual(364)
+  await chart.press('Tab')
+  await expect(page.locator('#experience summary')).toBeFocused()
+})
+
+test('calendar shows active days until a date is explored, including by touch', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, hasTouch: true, viewport: {width: 360, height: 740} })
+  await page.goto('/#projects')
+  const chart = page.getByRole('slider', {name: 'GitHub contributions by day'})
+  await chart.scrollIntoViewIfNeeded()
+  await expect(page.getByText(/^\d+ active days?$/)).toBeVisible({timeout:2000})
+  await chart.tap({position:{x:2,y:3}})
+  await expect(chart).toHaveAttribute('aria-valuenow','0')
+  const value = await chart.getAttribute('aria-valuetext')
+  await expect(page.getByText(value!, {exact:true})).toBeVisible()
+  await chart.tap({position:{x:120,y:30}})
+  await expect(chart).not.toHaveAttribute('aria-valuetext', value!)
+  await page.close()
+})

@@ -1,0 +1,102 @@
+---
+import Page from '../layouts/Page.astro'
+import { portfolio as p } from '../../portfolio.config'
+import ArrowLeft from '@lucide/astro/icons/arrow-left'
+import Printer from '@lucide/astro/icons/printer'
+import Download from '@lucide/astro/icons/download'
+---
+<Page title={p.labels.resume} resume>
+  <div class="document">
+    <div class="controls">
+      <a href="/"><ArrowLeft size={18}/>{p.labels.home}</a>
+      <a href="/resume.pdf" download><Download size={17}/>Download PDF</a>
+      <button type="button" class="pill js"><Printer size={17}/>{p.labels.print}</button>
+    </div>
+    <article>
+      <header>
+        <div><h1>{p.name}</h1><p>{p.role}</p></div>
+        <div class="contact-info">
+          <span>{p.location}</span>
+          <a href={'mailto:' + p.email}>{p.email}</a>
+          {p.links.map(link => <a href={link.url}>{link.label}</a>)}
+        </div>
+      </header>
+      <p class="intro">{p.introduction}</p>
+      {p.education && <section>
+        <h2>Education</h2>
+        <p>{p.education}</p>
+      </section>}
+      {p.experience.length > 0 && <section>
+        <h2>{p.labels.experience}</h2>
+        {p.experience.map(entry => <div class="row">
+          <div class="row-top">
+            <h3>{entry.position}<span>{entry.company}</span></h3>
+            <span>{entry.period}</span>
+          </div>
+          <p>{entry.details}</p>
+        </div>)}
+      </section>}
+      {p.projects.length > 0 && <section>
+        <h2>{p.labels.workHeading}</h2>
+        {p.projects.map(project => <div class="row project">
+          <h3><a href={'/projects/' + project.slug + '/'}>{project.name}</a></h3>
+          <p>{project.summary}</p>
+        </div>)}
+      </section>}
+      {p.skills.length > 0 && <section>
+        <h2>{p.labels.tools}</h2>
+        {p.skills.map(item => <div class="row item">
+          <h3>{item.group}</h3><p>{item.items.join(', ')}</p>
+        </div>)}
+      </section>}
+    </article>
+  </div>
+</Page>
+<style>
+  .document { margin: 0 auto; max-width: 58rem; padding: 32px var(--gap) var(--pad); }
+  .controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 48px; }
+  .controls a:first-child { margin-right: auto; }
+  .controls a { display: inline-flex; align-items: center; gap: 8px; }
+  .controls button { min-height: 46px; gap: 12px; font-size: .9375rem; padding-inline: 18px; }
+  header, .row-top { display: flex; justify-content: space-between; gap: 16px; }
+  header { align-items: end; }
+  h1 { font-size: clamp(2.75rem, 7vw, 4rem); }
+  header p { font-size: 1.5em; line-height: 1.3; letter-spacing: -.025em; margin-top: 9px; }
+  .contact-info { overflow-wrap: anywhere; display: flex; align-items: flex-end; flex-direction: column; color: var(--copy); }
+  article a { text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--edge); }
+  article a:hover { text-decoration-color: var(--accent); }
+  p { color: var(--copy); }
+  .intro { margin-top: 1.3em; font-size: 1.125em; }
+  h2 { font-size: 1.675em; margin: 1.3em 0 .8em; border-bottom: 1px solid var(--edge); padding-bottom: .45em; }
+  h3 { font-size: 1.125em; font-weight: 600; letter-spacing: -.024em; }
+  .row-top { align-items: baseline; margin-bottom: .55em; }
+  .row-top span { font-size: .94em; color: var(--copy); font-weight: 440; }
+  h3 span { margin-left: .75em; letter-spacing: -.012em; }
+  .row + .row { margin-top: 1.4em; }
+  .project, .item { display: grid; align-items: baseline; grid-template-columns: 8.75em 1fr; gap: 1em; }
+  .project h3, .item h3 { font-size: 1em; }
+  .project + .project, .item + .item { margin-top: .65em; }
+  @media screen and (max-width:660px) {
+    header, .row-top { align-items: flex-start; flex-direction: column; }
+    .contact-info { align-items: flex-start; }
+    h3 span { display: block; margin: .25em 0 0; }
+    .row-top { gap: .4em; }
+    .project, .item { grid-template-columns: 1fr; gap: .3em; }
+  }
+  @page { size: auto; margin: 15mm 16mm; }
+  @media print {
+    .controls { display: none; }
+    :global(html[data-theme]), :global(html) { --ink: #101112; --copy: #373839; --edge: #adb0b3; --paper: #fff; color-scheme: light; }
+    .document { padding: 0; margin: 0; max-width: none; font-size: 10.75pt; line-height: 1.43; }
+    h1 { font-size: 29pt; }
+    h2 { font-size: 15pt; margin-top: 1em; break-after: avoid; }
+    .intro { margin-top: .9em; }
+    .row { break-inside: avoid; }
+    .row + .row { margin-top: 1em; }
+    .row-top { margin-bottom: .3em; }
+    .item + .item, .project + .project { margin-top: .5em; }
+  }
+</style>
+<script>
+  document.querySelector('.controls button')!.addEventListener('click', () => window.print())
+</script>

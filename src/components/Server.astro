@@ -1,0 +1,266 @@
+---
+import { portfolio as p } from '../../portfolio.config'
+import Box from '@lucide/astro/icons/box'
+import Layers from '@lucide/astro/icons/layers'
+const wiring = [
+  'M205 207 105 160 105 131 41 101',
+  'M150 307 73 270 6 302',
+  'M164 407 64 455 64 484 24 504',
+  'M366 176 491 118 491 94 548 67',
+  'M411 310 534 252 593 280',
+  'M441 413 526 454 569 433',
+]
+---
+<figure class="assembly">
+  <svg class="drawing" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+    <g class="transit">
+      {wiring.map((d, i) => <>
+        <path d={d} pathLength="100"/>
+        <path d={d} pathLength="100" class="pulse" style={'--delay:' + (-i * 0.83) + 's'}/>
+      </>)}
+    </g>
+    <g class="terminals">
+      {[[41,101],[6,302],[24,504],[548,67],[593,280],[569,433]].map(([x,y],i) =>
+        <circle cx={x} cy={y} r="3.3" class:list={{ live: i === 1 || i === 3 || i === 5 }}/>
+      )}
+    </g>
+    <path class="alignment" d="M98 197V393 M502 192V397 M330 275V446 M269 149V312" stroke-dasharray="3 4"/>
+    <path class="registration" d="M8 35h14m-7-7v14M578 35h14m-7-7v14M8 582h14m-7-7v14"/>
+  </svg>
+  <div class="machine" role="img" aria-label={p.labels.illustration}>
+    <div class="floor-shadow"></div>
+    {[29.6,8.6,-10.2,-31.4].map((offset,i) =>
+      <div class="tier" style={'--y:' + offset + '%'}>
+        <img src={'/images/server-' + i + '.webp'} width="1400" height="896"
+          srcset={'/images/server-' + i + '-800.webp 800w, /images/server-' + i + '.webp 1400w'}
+          sizes="(max-width: 500px) 71vw, (max-width: 760px) 355px, (min-width: 1480px) 488px, 34vw"
+          alt="" loading="eager" decoding="async" fetchpriority="high" draggable="false" />
+      </div>
+    )}
+  </div>
+  <div class="assembly-controls" hidden>
+    <label>
+      {p.labels.spacing}
+      <input type="range" min="0" max="100" value="100" />
+    </label>
+    <button class="assembly-switch" type="button" data-open={p.labels.expand} data-close={p.labels.assemble}>
+      <span>{p.labels.assemble}</span>
+      <span class="switch-icon" aria-hidden="true"><Box size={18}/><Layers size={18}/></span>
+    </button>
+  </div>
+</figure>
+
+<style>
+  .assembly {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    user-select: none;
+  }
+  .assembly::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -8% -16%;
+    background: radial-gradient(var(--dot) .8px, transparent 1px) center / 16px 16px;
+    mask-image: radial-gradient(ellipse closest-side, black 44%, transparent);
+  }
+  .drawing { position: absolute; width: 100%; inset: 0; overflow: visible; }
+  .transit { stroke: var(--wire); stroke-width: 1; }
+  .pulse {
+    stroke: var(--accent);
+    stroke-width: 1.65;
+    stroke-dasharray: 12 130;
+    stroke-dashoffset: -23;
+  }
+  .terminals { fill: var(--paper); stroke: var(--muted); stroke-width: 1.35; }
+  .live { stroke: var(--accent); fill: var(--accent); }
+  .alignment { stroke: var(--muted); }
+  .registration { stroke: var(--muted); stroke-width: 1.1; }
+  .machine { position: relative; width: 77%; aspect-ratio: 1; pointer-events: none; }
+  .tier { position: absolute; inset: 0; transform: translateY(var(--y)); }
+  .tier img { position: absolute; width: 100%; height: auto; top: 18%; left: 0; }
+  .floor-shadow {
+    position: absolute;
+    width: 96%;
+    height: 34%;
+    left: 5%;
+    top: 68%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, var(--shadow) 0%, transparent 68%);
+    filter: blur(13px);
+    transform: rotate(4deg);
+  }
+  .assembly-controls:not([hidden]) {
+    position: absolute;
+    inset: 0 0 auto;
+    /* Align the center of the controls with the lower registration mark. */
+    height: calc(97% + 22px);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    container-type: inline-size;
+  }
+  .assembly-controls label {
+    z-index: 1;
+    margin-left: 8%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--copy);
+    font: 400 12px/1 var(--mono);
+  }
+  input {
+    appearance: none;
+    margin: 0;
+    width: 30cqw;
+    height: 44px;
+    background:
+      linear-gradient(var(--muted),var(--muted)) center / 100% 1px no-repeat,
+      repeating-linear-gradient(to right, var(--wire) 0 1px, transparent 1px 10%) center / 100% 7px no-repeat;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  input:focus-visible { outline-offset: -5px; }
+  @media (forced-colors: active) {
+    input { appearance: auto; }
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 10px;
+    height: 18px;
+    border: 1px solid var(--focus);
+    border-radius: 3px;
+    background: var(--accent);
+  }
+  input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 10px;
+    height: 18px;
+    border: 1px solid var(--focus);
+    border-radius: 3px;
+    background: var(--accent);
+  }
+  .assembly-switch {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Extend the toggle over the illustration, beneath the spacing control. */
+  .assembly-switch::before { content: ''; position: absolute; inset: 0; }
+  .assembly-switch > span:first-child {
+    transition: opacity 170ms, transform 200ms var(--ease);
+    font: 400 12px/40px var(--mono);
+    opacity: 0;
+    transform: translateX(5px);
+    background: var(--paper);
+  }
+  .switch-icon {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    width: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--edge);
+    background: var(--paper);
+    transition: background 180ms, color 180ms;
+  }
+  .assembly-switch:not([data-assembled]) .lucide-layers,
+  .assembly-switch[data-assembled] .lucide-box { display: none; }
+  @media (hover:hover) {
+    .assembly-switch:hover .switch-icon { background: var(--ink); color: var(--paper); }
+    .assembly-switch:hover > span:first-child { opacity: 1; transform: none; }
+  }
+  .assembly-switch:focus-visible { outline: none; }
+  .assembly-switch:focus-visible .switch-icon { outline: 2px solid var(--focus); outline-offset: 4px; }
+  .assembly-switch:focus-visible > span:first-child { opacity: 1; transform: none; }
+  @container (max-width: 460px) {
+    .assembly-switch > span:first-child { position: absolute; clip-path: inset(50%); }
+    .assembly-controls label { margin-left: 10%; gap: 10px; }
+    input { width: 36cqw; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .assembly:has(.assembly-controls:not([hidden])) .pulse { animation: signal 4.8s linear var(--delay) 1 both; }
+    @keyframes signal { from { stroke-dashoffset: 14; } to { stroke-dashoffset: -127; } }
+  }
+</style>
+<script>
+  import { animate, scroll } from 'motion'
+  const scene = document.querySelector<HTMLElement>('.assembly')!
+  const controls = scene.querySelector<HTMLElement>('.assembly-controls')!
+  const button = controls.querySelector('button')!
+  const slider = controls.querySelector('input')!
+  const tiers = Array.from(scene.querySelectorAll<HTMLElement>('.tier'))
+  const shadow = scene.querySelector<HTMLElement>('.floor-shadow')!
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const open = tiers.map(t => parseFloat(t.style.getPropertyValue('--y')))
+  const closed = [16.4, 4.9, -4.3, -16]
+  let progress = 0
+  let origin = 0
+  let position = reduced.matches ? 1 : 0.16
+  let destination = 1
+  let transition: ReturnType<typeof animate> | undefined
+
+  // Scroll closes the remaining distance from the last manual setting.
+  function draw() {
+    const scale = reduced.matches || progress <= origin ? 1 : (1 - progress) / (1 - origin)
+    const fraction = position * scale
+    tiers.forEach((el, i) => {
+      const y = closed[i] + fraction * (open[i] - closed[i])
+      el.style.transform = 'translateY(' + y + '%)'
+    })
+    shadow.style.transform = 'translateY(' + (-39 * (1 - fraction)) + '%) rotate(4deg)'
+    slider.valueAsNumber = Math.round(fraction * 100)
+    const assembled = destination === 0 || scale === 0
+    if (button.hasAttribute('data-assembled') !== assembled) {
+      button.toggleAttribute('data-assembled', assembled)
+      button.firstElementChild!.textContent = (assembled ? button.dataset.open : button.dataset.close)!
+    }
+  }
+
+  function move() {
+    transition?.stop()
+    if (reduced.matches || position === destination) {
+      position = destination
+      draw()
+    } else {
+      draw()
+      transition = animate(position, destination, {
+        duration: .85, ease: [.2,.8,.2,1],
+        onUpdate: value => { position = value; draw() },
+      })
+    }
+  }
+  scroll(value => {
+    if (progress === value) return
+    progress = value
+    origin = Math.min(origin, progress)
+    if (!reduced.matches) draw()
+  }, { target: scene, offset: ['-15% start', '50% start'] })
+  move()
+  reduced.addEventListener('change', move)
+  button.addEventListener('click', () => {
+    origin = progress
+    position = slider.valueAsNumber / 100
+    destination = button.hasAttribute('data-assembled') ? 1 : 0
+    move()
+  })
+  slider.addEventListener('input', () => {
+    // Stopping Motion can emit one last frame. Save the input first.
+    const spacing = slider.valueAsNumber / 100
+    transition?.stop()
+    origin = progress
+    position = destination = spacing
+    draw()
+  })
+  controls.hidden = false
+</script>

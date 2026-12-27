@@ -1,0 +1,129 @@
+---
+import { portfolio as p } from '../../portfolio.config'
+import Cover from './Cover.astro'
+import Activity from './Activity.astro'
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right'
+import LayoutGrid from '@lucide/astro/icons/layout-grid'
+import List from '@lucide/astro/icons/list'
+const github = p.links.find(link => link.label === 'GitHub')
+---
+<section class="wrap work" id="projects">
+  <div class="work-header">
+    <h2>{p.labels.workHeading}</h2>
+    <div class="js view-switch">
+      <button class="icon-button" type="button" data-layout="grid" title={p.labels.grid} aria-label={p.labels.grid} aria-pressed="true">
+        <LayoutGrid size={18} />
+      </button>
+      <button class="icon-button" type="button" data-layout="list" title={p.labels.list} aria-label={p.labels.list} aria-pressed="false">
+        <List size={21} />
+      </button>
+    </div>
+  </div>
+  <ul class="gallery" data-layout="grid">
+    {p.projects.map(project => <li>
+      <a class="project-link" href={'/projects/' + project.slug + '/'}>
+        <Cover project={project} />
+        <div class="project-copy">
+          <h3>{project.name}</h3>
+          <p>{project.summary}</p>
+        </div>
+        <span class="tools">{project.tools.join(', ')}</span>
+        <span class="year">{project.year}</span>
+        <ArrowUpRight size={24}/>
+      </a>
+    </li>)}
+  </ul>
+  {github && <Activity profile={github.url} />}
+</section>
+<style>
+  .work { border-top: 1px solid var(--rule); padding-block: clamp(36px, 3.2vw, 58px) var(--pad); }
+  .work-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: clamp(30px, 3vw, 48px); }
+  .view-switch { --size: 38px; --space: 3px; display: flex; gap: var(--space); position: relative; flex-shrink: 0; background: var(--wash); padding: 4px; border-radius: 100px; }
+  .view-switch::before { content: ''; position: absolute; width: var(--size); height: var(--size); border-radius: 50%; background: var(--paper); box-shadow: 0 1px 3px var(--small-shadow); transition: transform .3s var(--ease); }
+  .view-switch:has([data-layout=list][aria-pressed=true])::before { transform: translateX(calc(100% + var(--space))); }
+  .view-switch button { position: relative; width: var(--size); height: var(--size); color: var(--muted); }
+  .view-switch button:is(:hover,[aria-pressed=true]) { color: var(--ink); }
+  .gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; gap: clamp(48px, 4.7vw, 74px) var(--gap); }
+  .project-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px 14px; align-items: start; }
+  .project-link :global(.cover) { grid-column: 1 / -1; transform-origin: top left; z-index: 1; }
+  .project-link > svg { margin-top: 4px; transition: transform .28s var(--ease); }
+  .project-link h3 { font-size: clamp(1.5rem,2.03vw,2rem); }
+  .project-link p { color: var(--copy); margin-top: 7px; font-size: clamp(1rem,1.18vw,1.125rem); letter-spacing: -.012em; max-width: 49ch; }
+  .tools, .year { display: none; }
+  .gallery[data-layout=list] { grid-template-columns: minmax(0,1fr); gap: 0; }
+  [data-layout=list] li { padding-block: 26px; border-top: 1px solid var(--rule); }
+  [data-layout=list] li:last-child { padding-bottom: 0; }
+  [data-layout=list] .project-link { align-items: center; grid-template-columns: 16% minmax(0,1fr) 24% auto auto; gap: var(--gap); }
+  [data-layout=list] .project-link :global(.cover) { grid-column: 1; border-radius: 6px; }
+  [data-layout=list] .tools, [data-layout=list] .year { display: block; color: var(--muted); font-size: .975rem; }
+  [data-layout=list] .year { font: 400 .875rem var(--mono); }
+  [data-layout=list] p { font-size: 1rem; }
+  @media (hover:hover) { .project-link:hover > svg { transform: translate(3px,-3px); } }
+  @media (max-width:1024px) {
+    [data-layout=list] .project-link { grid-template-columns: 18% minmax(0,1fr) auto auto; }
+    [data-layout=list] .tools { display: none; }
+  }
+  @media (max-width:760px) {
+    .work-header h2 { font-size: clamp(1.75rem, 7.3vw, 2.5rem); }
+    .view-switch { --size: 34px; --space: 1px; padding: 3px; }
+    .gallery { grid-template-columns: minmax(0,1fr); }
+    .project-link { gap: 16px; }
+    .project-link > svg { width: 21px; margin: 2px 0 0; }
+    [data-layout=list] .project-link { grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: start; }
+    [data-layout=list] .project-link :global(.cover), [data-layout=list] .year { display: none; }
+    [data-layout=list] .tools { display: block; color: var(--muted); font: 400 .78125rem var(--mono); grid-row: 2; }
+    [data-layout=list] p { margin-top: 5px; }
+  }
+  @media (max-width:355px) { .work-header { gap: .375rem; } .work-header h2 { font-size: 1.53rem; } }
+</style>
+<script>
+  const gallery = document.querySelector<HTMLUListElement>('.gallery')!
+  const controls = document.querySelectorAll<HTMLButtonElement>('.view-switch button')
+  const covers = Array.from(gallery.querySelectorAll<HTMLElement>('.cover'))
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const animations: Animation[] = []
+  const timing = { duration: 360, easing: 'cubic-bezier(.3,.1,.28,1)' }
+  function stop() {
+    animations.splice(0).forEach(animation => animation.cancel())
+  }
+  reduced.addEventListener('change', () => { if (reduced.matches) stop() })
+  window.addEventListener('resize', stop)
+
+  function changeView(layout: string, play = true) {
+    if (gallery.dataset.layout === layout) return
+    // Read the moving artwork before cancelling so a reversal starts mid-flight.
+    const height = gallery.getBoundingClientRect().height
+    const before = play && !reduced.matches ? covers.map(cover => cover.getBoundingClientRect()) : []
+    stop()
+    gallery.dataset.layout = layout
+    controls.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === layout)))
+    if (!before.length) return
+
+    const after = covers.map(cover => cover.getBoundingClientRect())
+    if (!before[0].width || !after[0].width) {
+      // The phone list is text-only. Keep it readable throughout the switch.
+      animations.push(gallery.animate({ opacity: [.75, 1] }, { duration: 180 }))
+      return
+    }
+    const target = gallery.getBoundingClientRect().height
+    animations.push(gallery.animate({ height: [height + 'px', target + 'px'] }, timing))
+    covers.forEach((cover, i) => {
+      const from = before[i], to = after[i]
+      const dx = from.x - to.x, dy = from.y - to.y, scale = from.width / to.width
+      // Pass through separate list rows at thumbnail scale before crossing columns.
+      const start = `translate(${dx}px, ${dy}px) scale(${scale})`
+      const thumbnail = Math.min(1, scale) + .08 * Math.abs(1 - scale)
+      const middle = `translate(${dx / 2}px, ${layout === 'list' ? 0 : dy}px) scale(${thumbnail})`
+      animations.push(cover.animate({ transform: [start, middle, 'none'] }, timing))
+    })
+    gallery.querySelectorAll('.project-link > :not(.cover)').forEach(label => {
+      animations.push(label.animate({ opacity: [0, 0, 1] }, {duration: 310}))
+    })
+  }
+  try { if (sessionStorage.getItem('work-layout') === 'list') changeView('list', false) } catch {}
+  controls.forEach(button => button.addEventListener('click', () => {
+    const view = button.dataset.layout!
+    changeView(view)
+    try { sessionStorage.setItem('work-layout', view) } catch {}
+  }))
+</script>

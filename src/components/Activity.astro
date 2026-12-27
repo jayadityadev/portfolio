@@ -1,0 +1,147 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right'
+import { loadCalendar } from '../github'
+
+interface Props { profile: string }
+const { profile } = Astro.props
+const calendar = await loadCalendar(profile)
+const counts = calendar?.counts ?? []
+const start = calendar ? Date.parse(calendar.start) : 0
+const date = (i: number) => new Date(start + i * 86_400_000)
+const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
+const weeks = Math.ceil(counts.length / 7)
+const total = counts.reduce((sum, n) => sum + n, 0)
+const active = counts.filter(Boolean).length
+const months = []
+// The chart needs just five SVG paths regardless of how many days it shows.
+const paths = ['', '', '', '', '']
+for (const [i, count] of counts.entries()) {
+  const week = Math.floor(i / 7)
+  const level = count === 0 ? 0 : count < 3 ? 1 : count < 6 ? 2 : count < 10 ? 3 : 4
+  paths[level] += `M${week * 10 + 1} ${(i % 7) * 10 + 1}h8v8h-8z`
+  if (date(i).getUTCDate() === 1 && week < weeks - 2) {
+    months.push({ week, name: date(i).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }) })
+  }
+}
+---
+<figure class="activity">
+  <figcaption>
+    <a href={profile}>GitHub activity <ArrowUpRight size={19}/></a>
+    {calendar && <>
+      <span>{total.toLocaleString('en-GB')} contributions</span>
+      <span>{format.format(date(0))} – {format.format(date(counts.length - 1))}</span>
+    </>}
+  </figcaption>
+  {calendar && <div class="calendar">
+    <div class="months" aria-hidden="true">
+      {months.map(month => <span style={{left: month.week / weeks * 100 + '%'}}>{month.name}</span>)}
+    </div>
+    <div class="days" role="img" aria-label="GitHub contributions by day" data-counts={counts.join(',')} data-start={start}>
+      <svg aria-hidden="true" viewBox={'0 0 ' + weeks * 10 + ' 70'} preserveAspectRatio="none">
+        {paths.map((d, i) => <path d={d} class={'level-' + i} />)}
+        <rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor" />
+      </svg>
+    </div>
+    <div class="scale">
+      <span class="annual">{active} active {active === 1 ? 'day' : 'days'}</span>
+      <span class="reading"></span>
+      <span class="legend" aria-hidden="true">
+        Less
+        {paths.map((_, i) => <i class={'level-' + i} />)}
+        More
+      </span>
+    </div>
+  </div>}
+</figure>
+
+<style>
+  .activity {
+    display: grid;
+    grid-template-columns: minmax(0,.54fr) minmax(0,1fr);
+    gap: var(--gap);
+    align-items: center;
+    margin-top: var(--pad);
+    color: var(--copy);
+  }
+  figcaption { display: flex; flex-direction: column; align-items: start; gap: 4px; }
+  figcaption a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: clamp(1.35rem,2vw,1.875rem); font-weight: 560; letter-spacing: -.04em; }
+  figcaption a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  figcaption span:last-child { font-size: .9375rem; color: var(--muted); }
+  .calendar { container-type: inline-size; font-size: .8125rem; color: var(--muted); }
+  .months { position: relative; height: 1.8em; }
+  .months span { position: absolute; }
+  .days svg { width: 100%; height: max(62px, 13.21cqw); }
+  .days[role=slider] { cursor: crosshair; touch-action: pan-y; }
+  rect { opacity: 0; color: var(--ink); }
+  .days:is(:focus, :hover)[role=slider] rect { opacity: 1; }
+  .scale, .legend { display: flex; align-items: center; gap: 4px; }
+  .scale { margin-top: 8px; justify-content: space-between; min-height: 1.5em; }
+  .reading { display: none; color: var(--ink); }
+  .days:is(:focus, :hover)[role=slider] + .scale .annual { display: none; }
+  .days:is(:focus, :hover)[role=slider] + .scale .reading { display: inline; }
+  .legend i { width: 10px; height: 10px; background: var(--level); }
+  .level-0 { --level: var(--rule); }
+  .level-1 { --level: #ffcca9; }
+  .level-2 { --level: #ff9359; }
+  .level-3 { --level: var(--accent); }
+  .level-4 { --level: #ae3406; }
+  path { fill: var(--level); }
+  :global([data-theme=dark]) .level-1 { --level: #824124; }
+  :global([data-theme=dark]) .level-2 { --level: #c6541f; }
+  :global([data-theme=dark]) .level-3 { --level: #ff7c36; }
+  :global([data-theme=dark]) .level-4 { --level: #ffbe87; }
+  @container (max-width: 420px) {
+    .months span:nth-child(even) { display: none; }
+    .days:is(:focus, :hover)[role=slider] + .scale .legend { display: none; }
+  }
+  @media (max-width: 760px) {
+    .activity { grid-template-columns: minmax(0,1fr); }
+  }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('.days').forEach(grid => {
+    const counts = grid.dataset.counts!.split(',').map(Number)
+    const start = Number(grid.dataset.start)
+    const last = counts.length - 1
+    const cursor = grid.querySelector('rect')!
+    const reading = document.querySelector<HTMLElement>('.reading')!
+    const format = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
+    let index = last
+
+    function select(day: number) {
+      index = Math.max(0, Math.min(last, day))
+      const count = counts[index]
+      const date = format.format(start + index * 86_400_000)
+      const text = `${count} contribution${count === 1 ? '' : 's'} on ${date}`
+      grid.setAttribute('aria-valuenow', String(index))
+      grid.setAttribute('aria-valuetext', text)
+      cursor.setAttribute('transform', `translate(${Math.floor(index / 7) * 10},${index % 7 * 10})`)
+      reading.textContent = text
+    }
+    function point(event: PointerEvent) {
+      const bounds = grid.getBoundingClientRect()
+      const week = Math.floor((event.clientX - bounds.x) / bounds.width * Math.ceil(counts.length / 7))
+      const weekday = Math.floor((event.clientY - bounds.y) / bounds.height * 7)
+      select(week * 7 + weekday)
+    }
+    grid.setAttribute('role', 'slider')
+    grid.setAttribute('aria-valuemin', '0')
+    grid.setAttribute('aria-valuemax', String(last))
+    grid.tabIndex = 0
+    select(last)
+    grid.addEventListener('pointerdown', event => {
+      grid.focus({ preventScroll: true })
+      point(event)
+    })
+    grid.addEventListener('pointermove', point)
+    grid.addEventListener('keydown', event => {
+      const keys: Record<string, number> = {
+        Home: 0, End: last, ArrowLeft: index - 1, ArrowRight: index + 1,
+        ArrowDown: index - 1, ArrowUp: index + 1, PageDown: index - 7, PageUp: index + 7,
+      }
+      if (!Object.hasOwn(keys, event.key)) return
+      event.preventDefault()
+      select(keys[event.key])
+    })
+  })
+</script>
