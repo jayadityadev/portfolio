@@ -1,12 +1,14 @@
 # Portfolio handoff
 
-## 2026-12-27 18:57 UTC · Production delivery
+## 2026-12-27 19:06 UTC · Production delivery
 
 Branch `perf/production-delivery` from `main` at `65f7d82`. Vercel issued the apex certificate and lists renewal for both hosts. HTTPS returned 200 on both domains. Git integration targets `main`.
 
 The release adds responsive, versioned artwork, a font preload and fallback fonts, production Speed Insights and a GitHub workflow. `npm run check` exited 0 with 54 files and zero diagnostics. The isolated image and viewer run passed 39/39. The production-mode build generated all six routes.
 
-Next verification for ticket 06 is the full browser suite, the pull request checks and the live release. The main workflow checks both hostnames against the pushed SHA and compares cache policy on versioned and direct images. Run `node scripts/verify-production.mjs` to check the current release.
+At `4872d28`, local Playwright passed 123/123, and GitHub caught a WebKit gallery reversal failure. The fix reads the current motion preference and samples artwork transforms on the layout frame. The WebKit reproduction passed 30/30 reversals and all 12 motion tests passed across the three engines.
+
+For ticket 06, [PR #1](https://github.com/jayadityadev/portfolio/pull/1) tracks the browser checks. The [main workflow](https://github.com/jayadityadev/portfolio/actions/workflows/ci.yml) verifies both hostnames against the pushed SHA and compares cache policy on versioned and direct images. Run `node scripts/verify-production.mjs` to check the current release.
 
 2026-12-26 02:06:29 UTC · All five slices complete.
 Workspace has no Git metadata, so branch and SHA are unavailable. No deployment.
