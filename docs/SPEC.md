@@ -38,7 +38,13 @@ Test rendered pages and static responses through Playwright against production o
 
 ## Out of scope
 
-Deployment, edits to linked projects, investment or clinical performance claims, a new frontend framework and contact form infrastructure.
+Edits to linked projects, investment or clinical performance claims, a new frontend framework and contact form infrastructure.
+
+## Production delivery
+
+Visitors should reach the canonical domain and www over verified HTTPS. On high-density phones the homepage should download smaller artwork, keep a sharp full-size viewer and minimize movement as fonts load. Returning visitors should reuse unchanged artwork. Maintainers should see automated build and browser results before releasing through the existing Vercel Git integration.
+
+Check the rendered production build and HTTP responses. Compare cold and warm mobile visits at 390 CSS pixels and 3× density with the original 666 KB cold payload. Exercise all six routes, the existing contact JSON and résumé, both hostnames and the published cache policy.
 
 ## Further notes
 

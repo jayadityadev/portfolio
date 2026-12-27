@@ -1,24 +1,28 @@
 ---
 import type { Project } from '../content'
+import { artworkUrl } from '../artwork'
 import { portfolio } from '../../portfolio.config'
 import Expand from '@lucide/astro/icons/expand'
 import X from '@lucide/astro/icons/x'
 interface Props { project: Project; large?: boolean }
 const { project: { cover, slug, name }, large = false } = Astro.props
-const srcset = cover.small ? `${cover.small} 800w, ${cover.src} 1440w` : undefined
+const src = artworkUrl(cover.src)
+const small = cover.small && artworkUrl(cover.small)
+const srcset = small ? `${small} 800w, ${src} 1440w` : undefined
 const sizes = large ? '(min-width: 1480px) 1264px, 86vw' : '(max-width: 760px) 86vw, (min-width: 1480px) 612px, 42vw'
 ---
 <div style={{ '--transition-id': 'project-' + slug }} class:list={['cover', { large, custom: !cover.small }]}>
-  <div class="art">
-    <img src={cover.src} srcset={srcset} sizes={srcset ? sizes : undefined} alt={large || !cover.small ? cover.alt : ''} width="1440" height="900"
+  <picture class="art">
+    {small && <source media="(max-width: 480px)" srcset={small} />}
+    <img src={src} srcset={srcset} sizes={srcset ? sizes : undefined} alt={large || !small ? cover.alt : ''} width="1440" height="900"
       loading={large ? 'eager' : 'lazy'} decoding="async" />
-  </div>
+  </picture>
   {large && <a class="expand" href={cover.src} aria-label={portfolio.labels.viewArtwork} title={portfolio.labels.viewArtwork}>
     <span class="control"><Expand size={19}/></span>
   </a>}
 </div>
 {large && <dialog class="viewer" aria-label={name + ' artwork'} closedby="any">
-  <img src={cover.src} srcset={srcset} sizes={srcset ? '94vw' : undefined} alt={cover.alt} loading="lazy" />
+  <img src={src} srcset={srcset} sizes={srcset ? '94vw' : undefined} alt={cover.alt} loading="lazy" />
   <form method="dialog">
     <button class="control" aria-label={portfolio.labels.closeArtwork} title={portfolio.labels.closeArtwork}><X size={21}/></button>
   </form>

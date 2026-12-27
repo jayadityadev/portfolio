@@ -17,7 +17,7 @@
   --online: #279d5f;
   --halo: #2cba721f;
   --selected: #ffccb4;
-  --sans: 'Instrument Sans Variable', 'Helvetica Neue', Helvetica, sans-serif;
+  --sans: 'Instrument Sans Variable', 'Ubuntu Sans', 'Liberation Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --gutter: clamp(24px, 7.3vw, 128px);
   --max: 1264px;
