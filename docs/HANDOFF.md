@@ -1,5 +1,26 @@
 # Portfolio handoff
 
+## 2026-12-28 06:03 UTC · Umami live
+
+`main` at `940230b79045e22bc233002c1c77fce92933595d` is live on the apex and `www` hosts. [PR #2](https://github.com/jayadityadev/portfolio/pull/2) added the tracker. Both public configuration values are set on the Vercel Production environment. The PR's CI rerun passed the five analytics build checks and all 123 browser tests.
+
+`GITHUB_SHA=940230b79045e22bc233002c1c77fce92933595d node scripts/verify-production.mjs` exited 0. `source renders/env.sh && node /tmp/portfolio-verify-umami.mjs` exited 0. It checked one tracker per page on all six apex routes and the `www` homepage, then confirmed Umami returned HTTP 200 and a receipt for a browser page view tagged `utm_source=setup-check`. The private dashboard itself requires the owner's Umami login. There is no remaining deployment step.
+
+## 2026-12-27 19:49 UTC · Umami integration
+
+Local `main` is based on `0e8b363cfb821446c07da24a9a748d0239dabfa8`. The working tree adds a production-only Umami tag to the shared Astro layout, five build checks in CI, and activation instructions in the README. The existing delivery edits are still present.
+
+All commands below exited 0. Astro checked 55 files without diagnostics. The analytics build tests passed 5/5 and Playwright passed 123/123 across Chromium, Firefox, and WebKit.
+
+```sh
+git diff --check
+npm run check
+node --test tests/analytics.node.mjs
+source renders/env.sh && npm run test:all -- --forbid-only
+```
+
+Live activation is pending. `vercel env ls --environment production --no-color` exited 0 and reported no production variables. Obtain the public tracking snippet for `jayadityadev.tech` from Umami Cloud Hobby, set its URL and website ID as production Vercel variables, deploy, and verify a tagged visit in Realtime and the UTM report.
+
 ## 2026-12-27 19:06 UTC · Production delivery
 
 Branch `perf/production-delivery` from `main` at `65f7d82`. Vercel issued the apex certificate and lists renewal for both hosts. HTTPS returned 200 on both domains. Git integration targets `main`.
