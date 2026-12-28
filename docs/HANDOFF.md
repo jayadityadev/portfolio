@@ -21,6 +21,25 @@ source renders/env.sh && npm run test:all -- --forbid-only
 
 Live activation is pending. `vercel env ls --environment production --no-color` exited 0 and reported no production variables. Obtain the public tracking snippet for `jayadityadev.tech` from Umami Cloud Hobby, set its URL and website ID as production Vercel variables, deploy, and verify a tagged visit in Realtime and the UTM report.
 
+## 2026-12-27 19:15 UTC · Ticket 06 complete
+
+`main` at `0e8b363cfb821446c07da24a9a748d0239dabfa8` is live on both aliases. [PR #1](https://github.com/jayadityadev/portfolio/pull/1) and [main CI](https://github.com/jayadityadev/portfolio/actions/runs/52157654652) each passed 123 tests. Both apex addresses returned HTTP 200 with valid TLS. Auto-renewal is on. The temporary preview access entry was revoked and the project has zero automation bypass entries.
+
+Cold 390px, 3× Chromium medians at 1.6 Mbps, 150 ms latency and 4× CPU slowdown over three visits per release (www before, apex after) showed 665,743 → 322,854 encoded bytes, 3.784 → 1.983 s for the last hero layer, and 0.069 → 0.00013 layout shift. First contentful paint went from 728 to 868 ms. The largest element changed from heading to illustration and LCP went from 728 to 1,708 ms. Warm image revalidations dropped from eight to zero.
+
+All commands below exited 0. The local browser commands used the WSL environment.
+
+```sh
+npm run check
+npm run build
+source renders/env.sh
+npm run test:all -- --forbid-only
+TEST_URL=https://jayadityadev.tech npm test -- tests/migration.spec.ts tests/image-delivery.spec.ts tests/font-loading.spec.ts tests/motion.spec.ts
+GITHUB_SHA=0e8b363cfb821446c07da24a9a748d0239dabfa8 node scripts/verify-production.mjs
+```
+
+The build emitted six routes. Local tests passed 123/123 and the public Chromium run passed 11/11. Speed Insights loaded on the public site. Automated browsers are excluded. The next observation is field data when visitors arrive. No further implementation slice is pending.
+
 ## 2026-12-27 19:06 UTC · Production delivery
 
 Branch `perf/production-delivery` from `main` at `65f7d82`. Vercel issued the apex certificate and lists renewal for both hosts. HTTPS returned 200 on both domains. Git integration targets `main`.
