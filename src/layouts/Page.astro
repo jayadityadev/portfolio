@@ -16,6 +16,8 @@ const { title = p.role, description = p.introduction, resume = false } = Astro.p
 const fullTitle = p.name + ' — ' + title
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const production = process.env.VERCEL_ENV === 'production'
+const umamiScript = URL.parse(process.env.UMAMI_SCRIPT_URL ?? '')
+const umamiWebsiteId = process.env.UMAMI_WEBSITE_ID?.trim()
 ---
 <!doctype html>
 <html lang="en" id="top">
@@ -36,6 +38,15 @@ const production = process.env.VERCEL_ENV === 'production'
     <meta property="og:type" content="website"/>
     <link rel="icon" type="image/svg+xml" href="/mark.svg"/>
     <title>{fullTitle}</title>
+    {production && umamiScript?.protocol === 'https:' && umamiWebsiteId && (
+      <script
+        is:inline
+        defer
+        src={umamiScript.href}
+        data-website-id={umamiWebsiteId}
+        data-domains="jayadityadev.tech,www.jayadityadev.tech"
+      ></script>
+    )}
     <script is:inline>
       document.documentElement.classList.add('has-js')
       try {

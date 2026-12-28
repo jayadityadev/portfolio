@@ -48,6 +48,12 @@ npm run preview
 
 Serve the contents of `dist/` at the root of a static host. Rebuild after changing content. Direct URLs for all case studies and the résumé have their own HTML. Printing the résumé uses the browser print dialog, where visitors can save a PDF. Check the page count after editing your career history.
 
+## Private traffic analytics
+
+In Umami Cloud Hobby, add `jayadityadev.tech` under **Websites** and open its **Tracking code**. In Vercel, set `UMAMI_SCRIPT_URL` to the HTTPS `src` and `UMAMI_WEBSITE_ID` to `data-website-id`. Select **Production** for both variables. Leave the Umami Share URL disabled to keep the dashboard private.
+
+After a production deployment, open `https://jayadityadev.tech/?utm_source=setup-check` with content blockers disabled. Confirm the visit in Umami Realtime and `setup-check` in the UTM report.
+
 ## Verification
 
 ```sh

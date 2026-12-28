@@ -31,6 +31,7 @@ jobs:
 
       - run: npm ci
       - run: npm run check
+      - run: node --test tests/analytics.node.mjs
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Build and test the production preview
         run: npm run test:all -- --forbid-only
